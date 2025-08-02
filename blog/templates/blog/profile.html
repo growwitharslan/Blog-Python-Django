@@ -1,0 +1,106 @@
+{% extends 'blog/base.html' %}
+{% block content %}
+<div class="container">
+    <div class="row align-items-center">
+        <!-- Left: User Info -->
+        <div class="col-md-8">
+            <h4>About you</h4>
+            <h3>Name</h3>
+            <p>{{ user.first_name }} {{ user.last_name }}</p>
+            <p>Email: {{ user.email }}</p>
+            <p>Joined: {{ user.date_joined|date:"F Y" }}</p>
+            <p>Last login: {{ user.last_login|date:"F d, Y H:i" }}</p>
+            <hr>
+        </div>
+        <!-- Right: Profile Picture -->
+        <div class="col-md-4 text-center">
+            <h5>Profile Picture</h5>
+            {% if user.profile_picture %}
+            <img src="{{ user.profile_picture.url }}" alt="Profile Picture" class="img-fluid rounded-circle mb-3"
+                width="150">
+            {% else %}
+            <img src="https://cdn-icons-png.flaticon.com/512/1144/1144760.png" alt="Default Profile Picture"
+                class="img-fluid rounded-circle mb-3" width="150">
+            {% endif %}
+        </div>
+    </div>
+</div>
+<div class="container my-5">
+    <div class="card p-4 shadow-sm">
+        <h2>Recent Activities</h2>
+        <p>Joined: {{ user.date_joined|date:"F Y" }}</p>
+        <hr>
+
+        <div class="row">
+            <!-- User Posts Section -->
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h4 class="card-title mb-3">Your Posts</h4>
+                        {% if user_posts %}
+                        <ul class="list-group list-group-flush mb-3">
+                            {% for post in user_posts %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <a href="{% url 'blog_detail' post.id %}" class="fw-semibold text-decoration-none">{{post.title }}</a>
+                                <span class="badge bg-secondary">{{ post.created_at|date:"d M Y" }}</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <div class="alert alert-info mb-0" role="alert">
+                            No posts yet.
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <!-- User Comments Section -->
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h4 class="card-title mb-3">Comments by You</h4>
+                        {% if user_comments %}
+                        <ul class="list-group list-group-flush">
+                            {% for comment in user_comments %}
+                            <li class="list-group-item">
+                                <p class="mb-1">{{ comment.content }}</p>
+                                <small class="text-muted">on {{ comment.created_at|date:"d M Y" }}</small>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <div class="alert alert-info mb-0" role="alert">
+                            No comments yet.
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <!-- User Liked Posts Section -->
+            <div class="col mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h4 class="card-title mb-3">Posts You Liked</h4>
+                        {% if liked_posts %}
+                        <ul class="list-group list-group-flush">
+                            {% for post in liked_posts %}
+                            <li class="list-group-item">
+                                <p class="mb-1">{{ post.title }}</p>
+                                <p>{{ post.content|truncatewords:12 }}</p>
+                                <small class="text-muted">on {{ post.created_at|date:"d M Y" }}</small>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <div class="alert alert-info mb-0" role="alert">
+                            No Liked Posts yet.
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

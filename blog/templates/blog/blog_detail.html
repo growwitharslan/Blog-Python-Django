@@ -1,0 +1,160 @@
+{% extends 'blog/base.html' %}
+
+{% block content %}
+<div class="container my-5">
+  <div class="card shadow-sm rounded p-4">
+    <h2 class="mb-2" style="color: #2d3748;">{{ post.title }}</h2>
+    <p class="text-muted mb-3">{{ post.created_at|date:"F j, Y" }}</p>
+
+    {% if post.image %}
+    <img src="{{ post.image.url }}" alt="{{ post.title }}" class="img-fluid rounded mb-4">
+    {% endif %}
+
+    <p class="fs-5" style="color: #444;">{{ post.content }}</p>
+
+    <div class="d-flex gap-2">
+
+      <!-- ##  LIKES FORM Without Ajax   
+      <form method="POST" action="{% url 'toggle_like' post.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-light mt-3 btn-outline-dark">
+          {% if user in post.likes.all %}
+          Solid Heart (Free) -->
+      <!-- <i class="fas fa-heart"></i> -->
+
+      <!-- {% else %}
+           Solid Heart (Free) -->
+      <!-- <i class="far fa-heart"></i> -->
+      <!-- {% endif %} -->
+      <!-- </button>
+      </form> -->
+
+
+      <!-- ## Likes Form with Ajax -->
+
+      <form id="like-form" data-post-id="{{ post.id}}">
+        {% csrf_token %}
+        <button type="button" id="like-btn" class="btn btn-light mt-3 btn-outline-dark">
+          {% if user in post.likes.all %}
+          <!-- Solid Heart (Free) -->
+          <i class="fas fa-heart"></i>
+
+          {% else %}
+          <!-- Solid Heart (Free) -->
+          <i class="far fa-heart"></i>
+          {% endif %}
+        </button>
+      </form>
+
+
+
+
+
+
+      <!-- Add Comment Modal Trigger -->
+      {% if user.is_authenticated %}
+      <div class="mt-3">
+        <button class="btn btn-light btn-outline-dark" data-bs-toggle="modal" data-bs-target="#commentModal">
+          Add Comment Here <i class="fa-solid fa-comment"></i>
+        </button>
+      </div>
+      {% else %}
+      <p class="mt-3"><a href="{% url 'login' %}">Login</a> to comment.</p>
+      {% endif %}
+
+    </div>
+
+    <span id="like-count" class="mt-2 text-muted">
+      👍 <span id="like-number">{{ post.likes.count }}</span>
+      <span id="like-label">like{{ post.likes.count|pluralize }}</span>
+    </span>
+    <!-- Like count without Ajax -->
+    <!-- <span id="like-count" class="mt-2 text-muted">👍 {{ post.likes.count }} like{{ post.likes.count|pluralize }}</span> -->
+  </div>
+
+  <!-- Comments Section -->
+  <div class="mt-5">
+    <h4 class="mb-4">Comments</h4>
+    {% for comment in comments %}
+    <div class="border-bottom pb-3 mb-3">
+      <p class="mb-1"><strong>{{ comment.author.username }}</strong>
+        <small class="text-muted">{{ comment.created_at|date:"d M Y, H:i" }}</small>
+      </p>
+      <p>{{ comment.content }}</p>
+    </div>
+    {% empty %}
+    <p class="text-muted">No comments yet.</p>
+    {% endfor %}
+  </div>
+
+
+
+  <!-- Edit/Delete Buttons for Author -->
+  {% if user == post.author %}
+  <div class="mt-4 d-flex gap-2">
+    <a href="{% url 'edit_post' post.id %}" class="btn btn-warning">Edit</a>
+    <a href="{% url 'delete_post' post.id %}" class="btn btn-danger">Delete</a>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Comment Modal -->
+<div class="modal fade" id="commentModal" tabindex="-1" aria-labelledby="commentModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="POST">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h5 class="modal-title" id="commentModalLabel">Add Comment</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          {{ form.as_p }}
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-success">Post Comment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+  $('#like-btn').on('click', function () {
+    const postId = $('#like-form').data('post-id');
+    const csrfToken = $('input[name="csrfmiddlewaretoken"]').val();
+    $.ajax({
+      type: 'POST',
+      url: `/post/${postId}/like/`,
+      headers: {
+        'X-CSRFToken': csrfToken,
+      },
+
+
+      success: function (response) {
+        const likeIcon = $('#like-btn i');
+        if (response.liked) {
+          likeIcon.removeClass('far fa-heart').addClass('fas fa-heart');
+        } else {
+          likeIcon.removeClass('fas fa-heart').addClass('far fa-heart');
+        }
+        $('#like-number').text(response.like_count);
+        $('#like-label').text(response.like_count === 1 ? 'like' : 'likes');
+      },
+
+
+      error: function () {
+        alert('An error occurred while liking the post.');
+      }
+
+
+    })
+  })
+</script>
+{{ block.super }}
+{% endblock %}
